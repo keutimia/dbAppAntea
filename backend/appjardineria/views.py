@@ -6,6 +6,10 @@ from rest_framework.decorators import api_view, permission_classes # Decoradores
 from rest_framework.permissions import AllowAny #acceso publico
 from rest_framework.response import Response # Respuestas en JSON
 
+from django.shortcuts import get_object_or_404
+from appjardineria.models import Flor
+from appjardineria.serializers import FlorSerializer
+
 # Create your views here.
 
 #==========================[LOGIN / REGISTER / LOGOUT]==========================
@@ -88,3 +92,42 @@ def logout_view(request):
         status=status.HTTP_200_OK,
     )
 
+#==========================[ C.R.U.D]==========================
+
+# Listar todas las flores
+@api_view(['GET', 'POST'])
+def flores_lista_crear(request):
+    if request.method == 'GET':
+        flores = Flor.objects.all()
+        serializer = FlorSerializer(flores, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    if request.method == 'POST':
+        serializer = FlorSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+@api_view(['GET', 'PUT', 'PATCH', 'DELETE'])
+def flor_detalle(request, pk):
+    flor = get_object_or_404(Flor, pk=pk)
+
+    if request.method == 'GET':
+        serializer = FlorSerializer(flor)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    if request.method in ['PUT','PATCH']:
+        serializer = FlorSerializer(
+            flor,
+            data=request.data,
+            partial = (request.method == 'PATCH'),
+        )
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    if request.method == 'DELETE':
+        flor.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

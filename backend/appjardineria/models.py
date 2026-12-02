@@ -13,6 +13,7 @@ class Flor(models.Model):
     actualizado = models.DateTimeField(auto_now=True)
 
     class Meta:
+        db_table = 'flores'
         verbose_name = 'Flor'
         verbose_name_plural = 'Flores'
         ordering = ['nombre']
