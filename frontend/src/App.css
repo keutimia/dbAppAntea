@@ -1,0 +1,185 @@
+body {
+  margin: 0;
+  padding: 0;
+  font-family: sans-serif;
+  background-color: #fce4ec;
+}
+
+.pagina-contenedor {
+  min-height: 100vh;
+}
+
+.pagina-inicio {
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.barra-superior {
+  background-color: #b3e5fc;
+  padding: 15px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.titulo-barra {
+  margin: 0;
+  color: #ad1457;
+}
+
+.contenido-login {
+  padding: 50px 20px;
+  text-align: center;
+}
+
+.titulo-bienvenida {
+  color: #880e4f;
+}
+
+.texto-descripcion {
+  max-width: 600px;
+  margin: 0 auto 30px;
+  color: #555;
+  font-size: 18px;
+}
+
+.caja-login {
+  background-color: white;
+  max-width: 320px;
+  margin: 0 auto;
+  padding: 25px;
+  border-radius: 15px;
+  border: 3px solid #81d4fa;
+}
+
+.input-campo {
+  width: 90%;
+  padding: 10px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+.mensaje-error {
+  color: #d32f2f;
+  font-size: 14px;
+}
+
+.seccion-crear {
+  background-color: white;
+  margin: 20px 0;
+  padding: 20px;
+  border-radius: 12px;
+  border: 2px solid #f48fb1;
+  text-align: center;
+}
+
+.caja-detalle {
+  background-color: #e1f5fe;
+  margin: 20px 0;
+  padding: 20px;
+  border-radius: 12px;
+  border: 2px solid #29b6f6;
+}
+
+.seccion-listado {
+  background-color: white;
+  padding: 20px;
+  border-radius: 12px;
+  border: 2px solid #81d4fa;
+}
+
+.subtitulo-rosa {
+  margin-top: 0;
+  color: #ad1457;
+}
+
+.subtitulo-azul {
+  margin-top: 0;
+  color: #0277bd;
+}
+
+.lista-flores {
+  list-style: none;
+  padding: 0;
+}
+
+.item-flor {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border-bottom: 1px solid #fce4ec;
+}
+
+.nombre-flor {
+  font-size: 16px;
+  font-weight: bold;
+  color: #444;
+}
+
+.grupo-botones {
+  display: flex;
+  gap: 10px;
+}
+
+.boton-principal {
+  background-color: #f48fb1;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.boton-ingresar {
+  width: 100%;
+  background-color: #4fc3f7;
+  color: #01579b;
+  border: none;
+  padding: 10px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.boton-crear {
+  background-color: #f06292;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.boton-ver {
+  background-color: #81d4fa;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.boton-editar {
+  background-color: #f8bbd0;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.boton-eliminar {
+  background-color: #ef5350;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.texto-vacio {
+  color: #777;
+}
