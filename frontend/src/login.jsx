@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import logo from "./assets/logo.png";
+import logo from "./assets/logo2.png";
 
 function Login() {
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
@@ -46,16 +46,18 @@ function Login() {
           {mostrarFormulario ? "Cerrar" : "Iniciar Sesión"}
         </button>
       </header>
-
-      <main className="contenido-login">
-        <h1 className="titulo-bienvenida">Catálogo de florería</h1>
+    <main className="contenido-login">
+        <h1 className="titulo-bienvenida">
+          {mostrarFormulario ? "Inicio de sesión" : "Catálogo de florería"}
+        </h1>
         <p className="texto-descripcion">
-            Plataforma interna para organizar nuestras variedades de flores. Inicia sesión en la parte superior para agregar nuevas especies al inventario o consultar la guía de cuidados de nuestras plantas.
+          {mostrarFormulario
+            ? "Ingresa tus credenciales para gestionar el inventario y las fichas de nuestras flores."
+            : "Plataforma interna para organizar nuestras variedades de flores. Inicia sesión en la parte superior para agregar nuevas especies al inventario o consultar la guía de cuidados de nuestras plantas."}
         </p>
 
         {mostrarFormulario && (
           <form className="caja-login" onSubmit={iniciarSesion}>
-            <h3 className="subtitulo-azul">Autenticación</h3>
             {error && <p className="mensaje-error">{error}</p>}
 
             <input
