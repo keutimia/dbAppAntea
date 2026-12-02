@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import logo from "./assets/logo.png";
 
 function Login() {
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
@@ -34,7 +35,10 @@ function Login() {
   return (
     <div className="pagina-contenedor">
       <header className="barra-superior">
-        <h2 className="titulo-barra">🌸 App Jardinería - Flores</h2>
+        <h2 className="titulo-barra">
+            <img src={logo} alt="Logo Antea" className="icono-logo" />
+            ANTEA
+            </h2>
         <button
           className="boton-principal"
           onClick={() => setMostrarFormulario(!mostrarFormulario)}
@@ -44,9 +48,9 @@ function Login() {
       </header>
 
       <main className="contenido-login">
-        <h1 className="titulo-bienvenida">Sistema de Gestión de Flores</h1>
+        <h1 className="titulo-bienvenida">Catálogo de florería</h1>
         <p className="texto-descripcion">
-          Bienvenida/o. La función de esta aplicación es administrar el catálogo de flores de nuestra jardinería: permite crear nuevas flores, consultar sus características y eliminar o editar registros.
+            Plataforma interna para organizar nuestras variedades de flores. Inicia sesión en la parte superior para agregar nuevas especies al inventario o consultar la guía de cuidados de nuestras plantas.
         </p>
 
         {mostrarFormulario && (
@@ -76,6 +80,10 @@ function Login() {
           </form>
         )}
       </main>
+      <footer className="pie-pagina">
+        <p className="texto-footer">© 2026 Antea - Jardinería & Cuidado Floral</p>
+        <p className="subtexto-footer">Todos los derechos reservados.</p>
+      </footer>
     </div>
   );
 }
