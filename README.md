@@ -28,3 +28,14 @@ El sistema permite a un usuario autenticado gestionar un registro de flores con 
      * **Editar:** Abre el formulario precargado con los datos actuales de la flor para modificarlos y guardar los cambios.
      * **Eliminar:** Borra el registro de la base de datos y actualiza el listado inmediatamente.
 3. **Navegación y Retorno:** Tanto la vista de formulario (Crear/Editar) como la vista de detalle (Ver) cuentan con un botón **"Volver al Inicio"** para retornar al listado principal sin perder la sesión.
+
+---
+
+## 3. Activación del Entorno Virtual (`venv`)
+
+Para activar el entorno virtual del Backend desde PowerShell (ubicado en la raíz del proyecto), ejecuta los siguientes comandos:
+
+```powershell
+cd .\backend\
+.\venv\Scripts\Activate.ps1
+```
