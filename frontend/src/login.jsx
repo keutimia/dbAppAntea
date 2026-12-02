@@ -23,6 +23,7 @@ function Login() {
       if (respuesta.ok) {
         const data = await respuesta.json();
         localStorage.setItem("usuario", data.username || username);
+        localStorage.setItem("token", data.token);
         navigate("/inicio");
       } else {
         setError("Credenciales incorrectas");
@@ -36,9 +37,9 @@ function Login() {
     <div className="pagina-contenedor">
       <header className="barra-superior">
         <h2 className="titulo-barra">
-            <img src={logo} alt="Logo Antea" className="icono-logo" />
-            ANTEA
-            </h2>
+          <img src={logo} alt="Logo Antea" className="icono-logo" />
+          ANTEA
+        </h2>
         <button
           className="boton-principal"
           onClick={() => setMostrarFormulario(!mostrarFormulario)}
@@ -46,7 +47,7 @@ function Login() {
           {mostrarFormulario ? "Cerrar" : "Iniciar Sesión"}
         </button>
       </header>
-    <main className="contenido-login">
+      <main className="contenido-login">
         <h1 className="titulo-bienvenida">
           {mostrarFormulario ? "Inicio de sesión" : "Catálogo de florería"}
         </h1>
