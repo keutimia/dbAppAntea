@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import logo from "./assets/logo2.png";
 
 function Inicio() {
   const [flores, setFlores] = useState([]);
@@ -39,62 +40,96 @@ function Inicio() {
     }
   };
 
+  const cerrarSesion = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("usuario");
+    navigate("/");
+  };
+
   return (
-    <div className="pagina-inicio">
+    <div className="pagina-contenedor">
       <header className="barra-superior">
-        <h2 className="titulo-barra">🌸 Inicio - Gestión de Flores</h2>
-        <button className="boton-principal" onClick={() => navigate("/")}>
+        <h2 className="titulo-barra">
+          <img src={logo} alt="Logo Antea" className="icono-logo" />
+          ANTEA
+        </h2>
+        <button className="boton-principal" onClick={cerrarSesion}>
           Salir
         </button>
       </header>
 
-      <section className="seccion-crear">
-        <h3 className="subtitulo-rosa">Crear Nueva Flor</h3>
-        <p>Presiona el botón para abrir el formulario de registro.</p>
-        <button className="boton-crear" onClick={() => navigate("/crear")}>
-          + Ir a Crear Flor
-        </button>
-      </section>
-
-      {florVer && (
-        <div className="caja-detalle">
-          <h3 className="subtitulo-azul">Características de: {florVer.nombre}</h3>
-          <p><strong>ID:</strong> {florVer.id}</p>
-          <p><strong>Nombre:</strong> {florVer.nombre}</p>
-          <p><strong>Descripción:</strong> {florVer.descripcion || florVer.caracteristicas}</p>
-          <button className="boton-ver" onClick={() => setFlorVer(null)}>
-            Cerrar detalle
+      <main className="contenido-inicio">
+        <section className="seccion-crear">
+          <h3 className="subtitulo-rosa">Crear Nueva Flor</h3>
+          <p className="texto-seccion">
+            Presiona el botón para abrir el formulario de registro de especies.
+          </p>
+          <button className="boton-crear" onClick={() => navigate("/crear")}>
+            + Ir a Crear Flor
           </button>
-        </div>
-      )}
+        </section>
 
-      <section className="seccion-listado">
-        <h3 className="subtitulo-azul">Listado de Flores Creadas</h3>
-
-        {flores.length === 0 ? (
-          <p className="texto-vacio">No hay flores registradas todavía.</p>
-        ) : (
-          <ul className="lista-flores">
-            {flores.map((flor) => (
-              <li key={flor.id} className="item-flor">
-                <span className="nombre-flor">🌷 {flor.nombre}</span>
-
-                <div className="grupo-botones">
-                  <button className="boton-ver" onClick={() => setFlorVer(flor)}>
-                    Ver
-                  </button>
-                  <button className="boton-editar" onClick={() => navigate(`/editar/${flor.id}`)}>
-                    Editar
-                  </button>
-                  <button className="boton-eliminar" onClick={() => eliminarFlor(flor.id)}>
-                    Eliminar
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
+        {florVer && (
+          <div className="caja-detalle">
+            <h3 className="subtitulo-azul">
+              🌸 Características de: {florVer.nombre}
+            </h3>
+            <div className="info-detalle">
+              <p><strong>ID:</strong> {florVer.id}</p>
+              <p><strong>Nombre:</strong> {florVer.nombre}</p>
+              <p>
+                <strong>Descripción:</strong>{" "}
+                {florVer.descripcion || florVer.caracteristicas || "Sin descripción"}
+              </p>
+            </div>
+            <button className="boton-ver" onClick={() => setFlorVer(null)}>
+              Cerrar detalle
+            </button>
+          </div>
         )}
-      </section>
+
+        <section className="seccion-listado">
+          <h3 className="subtitulo-azul">Listado de Flores Creadas</h3>
+
+          {flores.length === 0 ? (
+            <p className="texto-vacio">No hay flores registradas todavía.</p>
+          ) : (
+            <ul className="lista-flores">
+              {flores.map((flor) => (
+                <li key={flor.id} className="item-flor">
+                  <span className="nombre-flor">🌷 {flor.nombre}</span>
+
+                  <div className="grupo-botones">
+                    <button
+                      className="boton-ver"
+                      onClick={() => setFlorVer(flor)}
+                    >
+                      Ver
+                    </button>
+                    <button
+                      className="boton-editar"
+                      onClick={() => navigate(`/editar/${flor.id}`)}
+                    >
+                      Editar
+                    </button>
+                    <button
+                      className="boton-eliminar"
+                      onClick={() => eliminarFlor(flor.id)}
+                    >
+                      Eliminar
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </main>
+
+      <footer className="pie-pagina">
+        <p className="texto-footer">© 2026 Antea - Jardinería & Cuidado Floral</p>
+        <p className="subtexto-footer">Todos los derechos reservados.</p>
+      </footer>
     </div>
   );
 }

@@ -34,7 +34,11 @@ function Login() {
   };
 
   return (
-    <div className="pagina-contenedor">
+    <div
+      className={
+        mostrarFormulario ? "pagina-contenedor modo-rosa" : "pagina-contenedor"
+      }
+    >
       <header className="barra-superior">
         <h2 className="titulo-barra">
           <img src={logo} alt="Logo Antea" className="icono-logo" />
