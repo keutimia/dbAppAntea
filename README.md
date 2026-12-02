@@ -8,7 +8,7 @@ Aplicación web desarrollada con **React (Vite)** en el Frontend y **Django REST
 
 | Integrante | Rol / Módulo a cargo | Responsabilidades principales |
 | :--- | :--- | :--- |
-| **Vianca Viveros** | Líder / Frontend (Vistas y Navegación) | Estructura en React, vista de Login, página de Inicio (dos secciones) y vista de detalle (Ver). |
+| **Vianca Viveros** | Líder / Frontend (Vistas y Navegación) | Estructura en React, vista de Login, página de Inicio (dos secciones), vista de detalle (Ver) e interfaz visual. |
 | **Por definirse** | Frontend (Formularios y Estilos) | Formulario de Creación y Edición de flores, botón de retorno (Volver), función Eliminar e interfaz visual. |
 | **Por definirse** | Backend (Base, PostgreSQL y Login) | Configuración de Django, conexión a PostgreSQL, CORS y autenticación por Token (`/api/login/`). |
 | **Andrés Chavez** | Backend (Modelo y API CRUD) | Modelo `Flor`, serializadores, validaciones de datos y endpoints REST (`/api/flores/`). |
