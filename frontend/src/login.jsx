@@ -32,51 +32,45 @@ function Login() {
   };
 
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: "#fce4ec", fontFamily: "sans-serif" }}>
-      <header style={{ backgroundColor: "#b3e5fc", padding: "15px 30px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <h2 style={{ margin: 0, color: "#ad1457" }}>🌸 App Jardinería - Flores</h2>
+    <div className="pagina-contenedor">
+      <header className="barra-superior">
+        <h2 className="titulo-barra">🌸 App Jardinería - Flores</h2>
         <button
+          className="boton-principal"
           onClick={() => setMostrarFormulario(!mostrarFormulario)}
-          style={{ backgroundColor: "#f48fb1", color: "white", border: "none", padding: "10px 18px", borderRadius: "20px", cursor: "pointer", fontWeight: "bold" }}
         >
-          {mostrarFormulario ? "Cerrar" : "🔐 Iniciar Sesión"}
+          {mostrarFormulario ? "Cerrar" : "Iniciar Sesión"}
         </button>
       </header>
 
-      <main style={{ padding: "50px 20px", textAlign: "center" }}>
-        <h1 style={{ color: "#880e4f" }}>Sistema de Gestión de Flores</h1>
-        <p style={{ maxWidth: "600px", margin: "0 auto 30px", color: "#555", fontSize: "18px" }}>
+      <main className="contenido-login">
+        <h1 className="titulo-bienvenida">Sistema de Gestión de Flores</h1>
+        <p className="texto-descripcion">
           Bienvenida/o. La función de esta aplicación es administrar el catálogo de flores de nuestra jardinería: permite crear nuevas flores, consultar sus características y eliminar o editar registros.
         </p>
 
         {mostrarFormulario && (
-          <form
-            onSubmit={iniciarSesion}
-            style={{ backgroundColor: "white", maxWidth: "320px", margin: "0 auto", padding: "25px", borderRadius: "15px", border: "3px solid #81d4fa", boxShadow: "0 4px 10px rgba(0,0,0,0.1)" }}
-          >
-            <h3 style={{ marginTop: 0, color: "#0277bd" }}>Autenticación</h3>
-            {error && <p style={{ color: "#d32f2f", fontSize: "14px" }}>{error}</p>}
+          <form className="caja-login" onSubmit={iniciarSesion}>
+            <h3 className="subtitulo-azul">Autenticación</h3>
+            {error && <p className="mensaje-error">{error}</p>}
 
             <input
+              className="input-campo"
               type="text"
               placeholder="Usuario"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required
-              style={{ width: "90%", padding: "10px", marginBottom: "12px", borderRadius: "8px", border: "1px solid #ccc" }}
             />
             <input
+              className="input-campo"
               type="password"
               placeholder="Contraseña"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              style={{ width: "90%", padding: "10px", marginBottom: "15px", borderRadius: "8px", border: "1px solid #ccc" }}
             />
-            <button
-              type="submit"
-              style={{ width: "100%", backgroundColor: "#4fc3f7", color: "#01579b", border: "none", padding: "10px", borderRadius: "8px", fontWeight: "bold", cursor: "pointer" }}
-            >
+            <button className="boton-ingresar" type="submit">
               Ingresar
             </button>
           </form>
