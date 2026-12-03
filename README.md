@@ -8,34 +8,112 @@ Aplicación web desarrollada con **React (Vite)** en el Frontend y **Django REST
 
 | Integrante | Rol / Módulo a cargo | Responsabilidades principales |
 | :--- | :--- | :--- |
-| **Vianca Viveros** | Líder / Frontend (Vistas y Navegación) | Estructura en React, vista de Login, página de Inicio (dos secciones), vista de detalle (Ver) e interfaz visual. |
-| **Por definirse** | Frontend (Formularios y Estilos) | Formulario de Creación y Edición de flores, botón de retorno (Volver), función Eliminar e interfaz visual. |
-| **Por definirse** | Backend (Base, PostgreSQL y Login) | Configuración de Django, conexión a PostgreSQL, CORS y autenticación por Token (`/api/login/`). |
-| **Andrés Chavez** | Backend (Modelo y API CRUD) | Modelo `Flor`, serializadores, validaciones de datos y endpoints REST (`/api/flores/`). |
+| **Benjamín Lagos** | Backend (Base y Login) | Creación del proyecto Django, configuración de `settings.py` (CORS y autenticación por Token), base de datos SQLite, migraciones y endpoint `/api/login/`. |
+| **Andrés Chavez** | Backend (CRUD Flores) | Modelo `Flor`, serializadores y validaciones, vistas CRUD y registro de `/api/flores/` en `urls.py`. |
+| **Benjamin Astorga** | Frontend (Login, Inicio y Listado) | Proyecto en React, vista de Login, página de Inicio con sus dos secciones, listado de flores y acciones Ver y Eliminar. |
+| **Vianca Viveros** | Líder / Frontend (Formularios y Estilos) | Formulario de Creación y Edición de flores, botón "Volver" y diseño visual de la aplicación (colores, CSS). |
 
 ---
 
 ## 2. Contexto y Alcance funcional
 
-El sistema permite a un usuario autenticado gestionar un registro de flores con sus características (nombre, color de pétalos, cantidad de pétalos, aroma y cuidados).
+El sistema permite a un usuario autenticado gestionar un catálogo de flores. Cada flor tiene **nombre** (obligatorio), **especie**, **stock**, **estado** (por defecto "Activo") y **color**.
 
-### Flujo de la aplicación:
-1. **Autenticación (Login):** Verifica las credenciales del usuario contra el Backend. Si son válidas, almacena el Token de sesión y redirige a la página de **Inicio**.
-2. **Página de Inicio (Dos secciones):**
-   * **Sección Superior (Crear):** Contiene el acceso directo que lleva al formulario para registrar una nueva flor.
-   * **Sección Inferior (Listado):** Muestra todas las flores registradas en la base de datos e incluye las acciones operativas por cada registro:
-     * **Ver:** Muestra la ficha completa con todas las características de la flor seleccionada.
-     * **Editar:** Abre el formulario precargado con los datos actuales de la flor para modificarlos y guardar los cambios.
-     * **Eliminar:** Borra el registro de la base de datos y actualiza el listado inmediatamente.
-3. **Navegación y Retorno:** Tanto la vista de formulario (Crear/Editar) como la vista de detalle (Ver) cuentan con un botón **"Volver al Inicio"** para retornar al listado principal sin perder la sesión.
+### Flujo de la aplicación
+
+1. **Autenticación (Login):** el usuario ingresa sus credenciales, el Frontend las envía a `POST /api/login/` y el Backend las valida. Si son correctas, devuelve un Token que se guarda en el `localStorage` del navegador y se redirige a **Inicio**.
+2. **Página de Inicio (dos secciones):**
+   * **Sección Superior (Crear):** botón que lleva al formulario para registrar una nueva flor.
+   * **Sección Inferior (Listado):** muestra todas las flores registradas en la base de datos, con tres acciones por registro:
+     * **Ver:** despliega un panel con las características de la flor seleccionada.
+     * **Editar:** abre el formulario precargado con los datos actuales de la flor para modificarlos y guardar los cambios.
+     * **Eliminar:** borra el registro de la base de datos y actualiza el listado inmediatamente.
+3. **Navegación y Retorno:** los formularios de Crear y Editar tienen un botón **"Volver"** para regresar a Inicio sin perder la sesión.
+4. **Cerrar sesión:** elimina el Token guardado y regresa al Login.
+
+Todas las peticiones a `/api/flores/` deben enviar el Token en el header `Authorization: Token <token>`; sin él, el Backend responde **401 Unauthorized**.
+
+### Frontend (React + Vite)
+
+| Ruta | Componente | Descripción |
+| :--- | :--- | :--- |
+| `/` | `login.jsx` | Inicio de sesión |
+| `/inicio` | `inicio.jsx` | Sección Crear + Listado con Ver, Editar y Eliminar |
+| `/crear` | `CrearFlor.jsx` | Formulario para registrar una flor |
+| `/editar/:id` | `EditarFlor.jsx` | Formulario precargado para editar una flor |
+
+Los estilos generales están en `App.css` e `index.css`, con diseño adaptable a tablet y celular.
+
+### Backend (Django REST Framework)
+
+| Método | Endpoint | Requiere Token | Descripción |
+| :--- | :--- | :---: | :--- |
+| POST | `/api/login/` | No | Inicia sesión y devuelve el Token |
+| POST | `/api/registro/` | No | Crea un usuario y devuelve su Token |
+| POST | `/api/logout/` | Sí | Elimina el Token del usuario |
+| GET | `/api/flores/` | Sí | Lista todas las flores |
+| POST | `/api/flores/` | Sí | Crea una flor |
+| GET | `/api/flores/<id>/` | Sí | Obtiene una flor |
+| PUT / PATCH | `/api/flores/<id>/` | Sí | Edita una flor (completa / parcial) |
+| DELETE | `/api/flores/<id>/` | Sí | Elimina una flor |
+
+* **Base de datos:** SQLite. El archivo `db.sqlite3` se genera con `python manage.py migrate` y no se sube al repositorio, por lo que cada integrante trabaja con su propia base local.
+* **CORS:** se permiten peticiones desde `http://localhost:5173` y `http://127.0.0.1:5173` (servidor de Vite).
 
 ---
 
-## 3. Activación del Entorno Virtual (`venv`)
+## 3. Instalación y Ejecución
 
-Para activar el entorno virtual del Backend desde PowerShell (ubicado en la raíz del proyecto), ejecuta los siguientes comandos:
+Se necesitan dos terminales: una para el Backend (puerto `8000`) y otra para el Frontend (puerto `5173`).
+
+### Requisitos
+
+* Python 3.12 o superior
+* Node.js 20.19 o superior (o 22.12+) y npm
+
+### Backend
+
+Desde PowerShell, en la raíz del proyecto:
+
+```powershell
+cd .\backend\
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+* La API queda disponible en `http://localhost:8000/api/` y el panel de administración en `http://localhost:8000/admin/`.
+* El usuario creado con `createsuperuser` sirve para iniciar sesión en la aplicación.
+* Las siguientes veces solo es necesario activar el entorno (`.\venv\Scripts\Activate.ps1`) y ejecutar `python manage.py runserver`.
+* Si PowerShell no permite activar el entorno, ejecutar una sola vez: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+
+### Frontend
+
+En otra terminal, desde la raíz del proyecto:
+
+```powershell
+cd .\frontend\
+npm install
+npm run dev
+```
+
+La aplicación queda disponible en `http://localhost:5173`. El Backend debe estar corriendo para poder iniciar sesión y gestionar las flores.
+
+### Credenciales de acceso
+
+La aplicación **no incluye usuarios por defecto**. Como la base de datos SQLite no se sube al repositorio, quien ejecute el proyecto debe crear su propio usuario antes de iniciar sesión:
 
 ```powershell
 cd .\backend\
 .\venv\Scripts\Activate.ps1
+python manage.py createsuperuser
 ```
+
+El comando solicita un nombre de usuario, un correo y una contraseña (la contraseña no se muestra mientras se escribe). Si la contraseña es muy simple, Django pedirá confirmación; para pruebas se puede aceptar con `y`.
+
+Con ese usuario y contraseña se inicia sesión en la aplicación (`http://localhost:5173`) y en el panel de administración (`http://localhost:8000/admin/`).
+
+Para cambiar la contraseña de un usuario existente: `python manage.py changepassword <usuario>`
