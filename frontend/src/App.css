@@ -499,3 +499,81 @@ body {
   font-size: 10px;
   text-shadow: 0px 1px 4px rgba(255, 255, 255, 0.85);
 }
+
+@media (max-width: 900px) {
+  .barra-superior {
+    padding: 12px 20px;
+  }
+
+  .contenido-login {
+    width: 88%;
+    box-sizing: border-box;
+    margin: 32px auto;
+    padding: 30px 28px;
+  }
+
+  .contenido-inicio {
+    width: 92%;
+    margin: 22px auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .barra-superior {
+    padding: 10px 16px;
+    gap: 10px;
+  }
+
+  .titulo-barra {
+    font-size: 18px;
+  }
+
+  .icono-logo {
+    width: 28px;
+    height: 28px;
+  }
+
+  .contenido-login {
+    width: 92%;
+    box-sizing: border-box;
+    margin: 24px auto;
+    padding: 24px 18px;
+  }
+
+  .titulo-bienvenida {
+    font-size: 24px;
+  }
+
+  .caja-login {
+    padding: 18px 16px;
+  }
+
+  .contenido-inicio {
+    width: 94%;
+    margin: 18px auto;
+    gap: 16px;
+  }
+
+  .seccion-crear,
+  .seccion-listado,
+  .caja-detalle {
+    padding: 18px 16px;
+  }
+
+  .item-flor {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .grupo-botones {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .grupo-botones button {
+    flex: 1;
+    padding: 8px 6px;
+    font-size: 13px;
+  }
+}
