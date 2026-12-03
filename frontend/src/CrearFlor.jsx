@@ -77,18 +77,18 @@ function CrearFlor() {
   };
 
   return (
-    <div className="pagina-inicio">
+    <div className="pagina-contenedor">
       <header className="barra-superior">
         <h2 className="titulo-barra">🌱 Registrar Nueva Flor</h2>
-        <button className="boton-volver" onClick={() => navigate("/inicio")}>
+        <button className="boton-principal" onClick={() => navigate("/inicio")}>
           Volver
         </button>
       </header>
 
-      <main className="contenedor-formulario">
-        <form className="caja-formulario" onSubmit={manejarEnvio}>
-          <h3 className="titulo-formulario">Datos de la Flor</h3>
+      <main className="contenido-login">
+        <h1 className="titulo-bienvenida">Datos de la Flor</h1>
 
+        <form className="caja-login" onSubmit={manejarEnvio}>
           {error && <p className="mensaje-error">{error}</p>}
           {mensajeExito && <p className="mensaje-exito">{mensajeExito}</p>}
 
@@ -158,24 +158,20 @@ function CrearFlor() {
             />
           </div>
 
-          <div className="acciones-formulario">
-            <button
-              type="submit"
-              className="boton-guardar"
-              disabled={cargando}
-            >
-              {cargando ? "Guardando..." : "Guardar Flor"}
-            </button>
-            <button
-              type="button"
-              className="boton-volver"
-              onClick={() => navigate("/inicio")}
-            >
-              Volver
-            </button>
-          </div>
+          <button
+            type="submit"
+            className="boton-ingresar"
+            disabled={cargando}
+          >
+            {cargando ? "Guardando..." : "Guardar Flor"}
+          </button>
         </form>
       </main>
+
+      <footer className="pie-pagina">
+        <p className="texto-footer">© 2026 Antea - Jardinería & Cuidado Floral</p>
+        <p className="subtexto-footer">Todos los derechos reservados.</p>
+      </footer>
     </div>
   );
 }
