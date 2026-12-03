@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { API_URL } from "./api";
 
 function CrearFlor() {
   const [nombre, setNombre] = useState("");
@@ -25,8 +26,18 @@ function CrearFlor() {
       return;
     }
 
-    if (stock !== "" && Number(stock) < 0) {
-      setError("El stock no puede ser un número negativo.");
+    if (stock === "") {
+      setError("El stock es obligatorio.");
+      return;
+    }
+
+    if (!Number.isInteger(Number(stock)) || Number(stock) < 0) {
+      setError("El stock debe ser un número entero mayor o igual a 0.");
+      return;
+    }
+
+    if (estado === "Sin stock" && Number(stock) > 0) {
+      setError('Una flor con stock mayor a 0 no puede tener estado "Sin stock".');
       return;
     }
 
@@ -39,14 +50,14 @@ function CrearFlor() {
     const nuevaFlor = {
       nombre: nombre.trim(),
       especie: especie.trim() || null,
-      stock: stock === "" ? null : Number(stock),
-      estado: estado.trim() || "Activo",
+      stock: Number(stock),
+      estado,
       color: color.trim() || null,
     };
 
     try {
       setCargando(true);
-      const respuesta = await fetch("http://localhost:8000/api/flores/", {
+      const respuesta = await fetch(`${API_URL}/flores/`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -67,11 +78,11 @@ function CrearFlor() {
         localStorage.removeItem("usuario");
         navigate("/", { replace: true });
       } else {
-        const datosError = await respuesta.json();
+        const datosError = await respuesta.json().catch(() => ({}));
         const detalle = Object.values(datosError).flat().join(" ");
         setError(detalle || "Error al registrar la flor.");
       }
-    } catch (err) {
+    } catch {
       setError("No se pudo conectar con el servidor.");
     } finally {
       setCargando(false);
@@ -121,12 +132,13 @@ function CrearFlor() {
           </div>
 
           <div className="campo-formulario">
-            <label htmlFor="stock">Stock</label>
+            <label htmlFor="stock">Stock *</label>
             <input
               id="stock"
               className="input-campo"
               type="number"
               min="0"
+              step="1"
               placeholder="Ej: 15"
               value={stock}
               onChange={(e) => setStock(e.target.value)}

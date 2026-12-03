@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import logo from "./assets/logo2.png";
+import { API_URL } from "./api";
 
 function Inicio() {
   const [flores, setFlores] = useState([]);
   const [florVer, setFlorVer] = useState(null);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
   // Si el token no es valido, se borra la sesion y se vuelve al Login
@@ -14,31 +17,42 @@ function Inicio() {
     navigate("/", { replace: true });
   };
 
-  const cargarFlores = async () => {
-    try {
-      const respuesta = await fetch("http://localhost:8000/api/flores/", {
-        headers: { Authorization: `Token ${localStorage.getItem("token")}` },
-      });
-      if (respuesta.status === 401) {
-        sesionExpirada();
-        return;
-      }
-      if (respuesta.ok) {
-        const datos = await respuesta.json();
-        setFlores(datos);
-      }
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
   useEffect(() => {
-    cargarFlores();
-  }, []);
+    const cargarFlores = async () => {
+      try {
+        const respuesta = await fetch(`${API_URL}/flores/`, {
+          headers: { Authorization: `Token ${localStorage.getItem("token")}` },
+        });
+        if (respuesta.status === 401) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("usuario");
+          navigate("/", { replace: true });
+          return;
+        }
+        if (respuesta.ok) {
+          setFlores(await respuesta.json());
+        } else {
+          setError("No se pudo cargar el listado de flores.");
+        }
+      } catch {
+        setError("No se pudo conectar con el backend.");
+      } finally {
+        setCargando(false);
+      }
+    };
 
-  const eliminarFlor = async (id) => {
+    cargarFlores();
+  }, [navigate]);
+
+  const eliminarFlor = async (flor) => {
+    const confirmar = window.confirm(
+      `¿Seguro que quieres eliminar "${flor.nombre}"? Esta acción no se puede deshacer.`
+    );
+    if (!confirmar) return;
+
+    setError("");
     try {
-      const respuesta = await fetch(`http://localhost:8000/api/flores/${id}/`, {
+      const respuesta = await fetch(`${API_URL}/flores/${flor.id}/`, {
         method: "DELETE",
         headers: { Authorization: `Token ${localStorage.getItem("token")}` },
       });
@@ -48,20 +62,31 @@ function Inicio() {
         return;
       }
       if (respuesta.ok) {
-        setFlores(flores.filter((f) => f.id !== id));
-        if (florVer && florVer.id === id) {
+        setFlores(flores.filter((f) => f.id !== flor.id));
+        if (florVer && florVer.id === flor.id) {
           setFlorVer(null);
         }
+      } else {
+        setError("No se pudo eliminar la flor.");
       }
-    } catch (error) {
-      console.error(error);
+    } catch {
+      setError("No se pudo conectar con el backend.");
     }
   };
 
-  const cerrarSesion = () => {
+  const cerrarSesion = async () => {
+    try {
+      // Elimina el token en el servidor para que deje de ser valido
+      await fetch(`${API_URL}/logout/`, {
+        method: "POST",
+        headers: { Authorization: `Token ${localStorage.getItem("token")}` },
+      });
+    } catch {
+      // Si el backend no responde, igual se cierra la sesion en el navegador
+    }
     localStorage.removeItem("token");
     localStorage.removeItem("usuario");
-    navigate("/");
+    navigate("/", { replace: true });
   };
 
   return (
@@ -117,8 +142,12 @@ function Inicio() {
         <section className="seccion-listado">
           <h3 className="subtitulo-azul">Listado de Flores Creadas</h3>
 
-          {flores.length === 0 ? (
-            <p className="texto-vacio">No hay flores registradas todavía.</p>
+          {error && <p className="mensaje-error">{error}</p>}
+
+          {cargando ? (
+            <p className="texto-vacio">Cargando flores...</p>
+          ) : flores.length === 0 ? (
+            !error && <p className="texto-vacio">No hay flores registradas todavía.</p>
           ) : (
             <ul className="lista-flores">
               {flores.map((flor) => (
@@ -140,7 +169,7 @@ function Inicio() {
                     </button>
                     <button
                       className="boton-eliminar"
-                      onClick={() => eliminarFlor(flor.id)}
+                      onClick={() => eliminarFlor(flor)}
                     >
                       Eliminar
                     </button>

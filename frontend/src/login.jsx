@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Navigate } from "react-router-dom";
 import logo from "./assets/logo2.png";
 import floresLateral from "./assets/tulips2.jpg";
 import copihue from "./assets/copihue.jpg";
 import lirio from "./assets/lirio.jpg";
+import { API_URL } from "./api";
 
 function Login() {
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
@@ -17,7 +18,7 @@ function Login() {
     setError("");
 
     try {
-      const respuesta = await fetch("http://localhost:8000/api/login/", {
+      const respuesta = await fetch(`${API_URL}/login/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
@@ -25,16 +26,23 @@ function Login() {
 
       if (respuesta.ok) {
         const data = await respuesta.json();
-        localStorage.setItem("usuario", data.username || username);
+        localStorage.setItem("usuario", data.user?.username || username);
         localStorage.setItem("token", data.token);
         navigate("/inicio");
-      } else {
+      } else if (respuesta.status === 400 || respuesta.status === 401) {
         setError("Credenciales incorrectas");
+      } else {
+        setError("Error del servidor. Intenta nuevamente más tarde.");
       }
-    } catch (err) {
+    } catch {
       setError("No se pudo conectar con el backend");
     }
   };
+
+  // Si ya hay una sesion iniciada, se va directo a Inicio
+  if (localStorage.getItem("token")) {
+    return <Navigate to="/inicio" replace />;
+  }
 
   return (
     <div className="pagina-contenedor">
@@ -72,7 +80,7 @@ function Login() {
             <p className="texto-descripcion">
               Plataforma interna para organizar nuestras variedades de flores.
               Inicia sesión en la parte superior para agregar nuevas especies al
-              inventario o consultar la guía de cuidados de nuestras plantas.
+              inventario o consultar las fichas de nuestras flores.
             </p>
           </div>
 

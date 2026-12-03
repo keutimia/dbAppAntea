@@ -40,6 +40,7 @@ def login_view(request):
             'token': token.key,
             'user':{
                 'id':user.id,
+                'username': user.username,
                 'email': user.email,
             },
         },

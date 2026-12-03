@@ -17,7 +17,9 @@ Aplicación web desarrollada con **React (Vite)** en el Frontend y **Django REST
 
 ## 2. Contexto y Alcance funcional
 
-El sistema permite a un usuario autenticado gestionar un catálogo de flores. Cada flor tiene **nombre** (obligatorio), **especie**, **stock**, **estado** (por defecto "Activo") y **color**.
+El sistema permite a un usuario autenticado gestionar un catálogo de flores. Cada flor tiene **nombre** (obligatorio), **especie**, **stock** (obligatorio, entero mayor o igual a 0), **estado** ("Activo", "Inactivo" o "Sin stock") y **color**.
+
+**Regla de negocio:** una flor con stock mayor a 0 no puede tener estado "Sin stock". Se valida tanto en el Frontend como en el Backend.
 
 ### Flujo de la aplicación
 
@@ -27,9 +29,10 @@ El sistema permite a un usuario autenticado gestionar un catálogo de flores. Ca
    * **Sección Inferior (Listado):** muestra todas las flores registradas en la base de datos, con tres acciones por registro:
      * **Ver:** despliega un panel con las características de la flor seleccionada.
      * **Editar:** abre el formulario precargado con los datos actuales de la flor para modificarlos y guardar los cambios.
-     * **Eliminar:** borra el registro de la base de datos y actualiza el listado inmediatamente.
+     * **Eliminar:** pide confirmación, borra el registro de la base de datos y actualiza el listado inmediatamente.
 3. **Navegación y Retorno:** los formularios de Crear y Editar tienen un botón **"Volver"** para regresar a Inicio sin perder la sesión.
-4. **Cerrar sesión:** elimina el Token guardado y regresa al Login.
+4. **Cerrar sesión:** invalida el Token en el Backend (`/api/logout/`), lo borra del navegador y regresa al Login.
+5. **Rutas protegidas:** sin una sesión activa no se puede acceder a Inicio, Crear ni Editar; el usuario es redirigido al Login. Si el Token deja de ser válido, también se redirige automáticamente.
 
 Todas las peticiones a `/api/flores/` deben enviar el Token en el header `Authorization: Token <token>`; sin él, el Backend responde **401 Unauthorized**.
 
