@@ -11,6 +11,7 @@ function Inicio() {
   const [florAEliminar, setFlorAEliminar] = useState(null);
   const [mostrarModalLogout, setMostrarModalLogout] = useState(false);
   const [modoVista, setModoVista] = useState("tarjetas");
+  const [filtroEstado, setFiltroEstado] = useState("todos");
   const [busqueda, setBusqueda] = useState("");
   const [mostrarBurbujaUsuario, setMostrarBurbujaUsuario] = useState(true);
   const [cargando, setCargando] = useState(true);
@@ -18,6 +19,9 @@ function Inicio() {
   const navigate = useNavigate();
 
   const usuarioActual = localStorage.getItem("usuario") || "Usuario";
+
+  const obtenerEstadoStock = (flor) =>
+    Number(flor.stock) > 0 ? "Con stock" : "Sin stock";
 
   const sesionExpirada = () => {
     localStorage.removeItem("token");
@@ -96,8 +100,13 @@ function Inicio() {
     navigate("/", { replace: true });
   };
 
-  // Filtrar flores en tiempo real según la barra de búsqueda
+  // Filtrar flores en tiempo real según stock y barra de búsqueda
   const floresFiltradas = flores.filter((flor) => {
+    const estadoActual = obtenerEstadoStock(flor);
+    const cumpleEstado =
+      filtroEstado === "todos" || estadoActual === filtroEstado;
+    if (!cumpleEstado) return false;
+
     const termino = busqueda.toLowerCase().trim();
     if (!termino) return true;
     return (
@@ -210,7 +219,15 @@ function Inicio() {
                 </div>
                 <div className="dato-detalle">
                   <strong>Estado:</strong>{" "}
-                  <span>{florVer.estado || "Sin especificar"}</span>
+                  <span
+                    className={`badge-estado ${
+                      Number(florVer.stock) > 0
+                        ? "badge-con-stock"
+                        : "badge-sin-stock"
+                    }`}
+                  >
+                    {obtenerEstadoStock(florVer)}
+                  </span>
                 </div>
                 <div className="dato-detalle dato-completo">
                   <strong>Creada:</strong>{" "}
@@ -238,25 +255,57 @@ function Inicio() {
           <div className="encabezado-listado">
             <h3 className="subtitulo-azul">Listado de Flores Creadas</h3>
 
-            <div className="selector-vista">
-              <button
-                type="button"
-                className={`boton-vista ${
-                  modoVista === "lista" ? "vista-activa" : ""
-                }`}
-                onClick={() => setModoVista("lista")}
-              >
-                ☰ Modo Lista
-              </button>
-              <button
-                type="button"
-                className={`boton-vista ${
-                  modoVista === "tarjetas" ? "vista-activa" : ""
-                }`}
-                onClick={() => setModoVista("tarjetas")}
-              >
-                ❖ Modo Tarjetas
-              </button>
+            <div className="controles-listado">
+              <div className="filtro-estado">
+                <button
+                  type="button"
+                  className={`boton-filtro ${
+                    filtroEstado === "todos" ? "filtro-activo" : ""
+                  }`}
+                  onClick={() => setFiltroEstado("todos")}
+                >
+                  Todas
+                </button>
+                <button
+                  type="button"
+                  className={`boton-filtro ${
+                    filtroEstado === "Con stock" ? "filtro-activo" : ""
+                  }`}
+                  onClick={() => setFiltroEstado("Con stock")}
+                >
+                  Con stock
+                </button>
+                <button
+                  type="button"
+                  className={`boton-filtro ${
+                    filtroEstado === "Sin stock" ? "filtro-activo" : ""
+                  }`}
+                  onClick={() => setFiltroEstado("Sin stock")}
+                >
+                  Sin stock
+                </button>
+              </div>
+
+              <div className="selector-vista">
+                <button
+                  type="button"
+                  className={`boton-vista ${
+                    modoVista === "lista" ? "vista-activa" : ""
+                  }`}
+                  onClick={() => setModoVista("lista")}
+                >
+                  ☰ Modo Lista
+                </button>
+                <button
+                  type="button"
+                  className={`boton-vista ${
+                    modoVista === "tarjetas" ? "vista-activa" : ""
+                  }`}
+                  onClick={() => setModoVista("tarjetas")}
+                >
+                  ❖ Modo Tarjetas
+                </button>
+              </div>
             </div>
           </div>
 
@@ -270,14 +319,27 @@ function Inicio() {
             )
           ) : floresFiltradas.length === 0 ? (
             <p className="texto-vacio">
-              No se encontraron flores que coincidan con "{busqueda}".
+              {busqueda
+                ? `No se encontraron flores que coincidan con "${busqueda}".`
+                : `No hay flores registradas en estado "${filtroEstado}".`}
             </p>
           ) : modoVista === "lista" ? (
             /* VISTA MODO LISTA */
             <ul className="lista-flores">
               {floresFiltradas.map((flor) => (
                 <li key={flor.id} className="item-flor">
-                  <span className="nombre-flor">🌷 {flor.nombre}</span>
+                  <div className="info-item-lista">
+                    <span className="nombre-flor">🌷 {flor.nombre}</span>
+                    <span
+                      className={`badge-estado ${
+                        Number(flor.stock) > 0
+                          ? "badge-con-stock"
+                          : "badge-sin-stock"
+                      }`}
+                    >
+                      {obtenerEstadoStock(flor)} ({flor.stock ?? 0})
+                    </span>
+                  </div>
 
                   <div className="grupo-botones">
                     <button
@@ -330,7 +392,16 @@ function Inicio() {
                       <strong>Color:</strong> {flor.color || "Sin especificar"}
                     </p>
                     <p>
-                      <strong>Stock:</strong> {flor.stock ?? 0} ({flor.estado})
+                      <strong>Stock:</strong> {flor.stock ?? 0}{" "}
+                      <span
+                        className={`badge-estado ${
+                          Number(flor.stock) > 0
+                            ? "badge-con-stock"
+                            : "badge-sin-stock"
+                        }`}
+                      >
+                        {obtenerEstadoStock(flor)}
+                      </span>
                     </p>
                   </div>
 

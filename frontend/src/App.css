@@ -1433,3 +1433,81 @@ body {
     gap: 14px;
   }
 }
+/* FILTRO POR ESTADO Y BADGES DE STOCK */
+.controles-listado {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.filtro-estado {
+  display: flex;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.55);
+  padding: 5px;
+  border-radius: 12px;
+  border: 1px solid rgba(244, 143, 177, 0.65);
+  box-shadow: inset 0px 1px 3px rgba(173, 20, 87, 0.1);
+}
+
+.boton-filtro {
+  background: transparent;
+  color: #ad1457;
+  border: 1px solid transparent;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-family: Tahoma, sans-serif;
+  font-size: 12.5px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.boton-filtro:hover {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.boton-filtro.filtro-activo {
+  background: linear-gradient(
+    to bottom,
+    #fce4ec 0%,
+    #f48fb1 48%,
+    #d81b60 52%,
+    #ec407a 100%
+  );
+  color: #ffffff;
+  border: 1px solid #ad1457;
+  text-shadow: 0px 1px 2px rgba(136, 14, 79, 0.65);
+  box-shadow:
+    inset 0px 2px 2px rgba(255, 255, 255, 0.8),
+    0px 2px 5px rgba(173, 20, 87, 0.22);
+}
+
+.info-item-lista {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.badge-estado {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: bold;
+  vertical-align: middle;
+}
+
+.badge-con-stock {
+  background: rgba(232, 245, 233, 0.95);
+  color: #2e7d32;
+  border: 1px solid rgba(76, 175, 80, 0.55);
+}
+
+.badge-sin-stock {
+  background: rgba(255, 235, 238, 0.95);
+  color: #c62828;
+  border: 1px solid rgba(239, 83, 80, 0.55);
+}
