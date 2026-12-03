@@ -4,6 +4,7 @@ import logo from "./assets/logo2.png";
 import floresLateral from "./assets/tulips2.jpg";
 import copihue from "./assets/copihue.jpg";
 import lirio from "./assets/lirio.jpg";
+import iconoFaceless from "./assets/faceless.png";
 import { API_URL } from "./api";
 
 function Login() {
@@ -144,6 +145,14 @@ function Login() {
         </main>
       )}
 
+      <div className="avatar-esquina" title="Sin sesión iniciada">
+        <img
+          src={iconoFaceless}
+          alt="Usuario no autenticado"
+          className="imagen-avatar-esquina"
+        />
+      </div>
+      
       <footer className="pie-pagina">
         <p className="texto-footer">© 2026 Antea - Jardinería & Cuidado Floral</p>
         <p className="subtexto-footer">Todos los derechos reservados.</p>
