@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import logo from "./assets/logo2.png";
 import floresLateral from "./assets/tulips2.jpg";
+import copihue from "./assets/copihue.jpg";
+import lirio from "./assets/lirio.jpg";
 
 function Login() {
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
@@ -50,13 +52,43 @@ function Login() {
       </header>
 
       {!mostrarFormulario ? (
-        <main className="contenido-login">
-          <h1 className="titulo-bienvenida">Catálogo de florería</h1>
-          <p className="texto-descripcion">
-            Plataforma interna para organizar nuestras variedades de flores.
-            Inicia sesión en la parte superior para agregar nuevas especies al
-            inventario o consultar la guía de cuidados de nuestras plantas.
-          </p>
+        <main className="contenedor-bienvenida">
+          <div className="ficha-decorativa ficha-arriba">
+            <img
+              src={copihue}
+              alt="Copihue"
+              className="imagen-ficha-deco"
+            />
+            <div className="texto-ficha-deco">
+              <h4>Copihue</h4>
+              <p><strong>Familia:</strong> Philesiaceae</p>
+              <p><strong>Luz:</strong> Sombra / Semisombra</p>
+              <p><strong>Riego:</strong> Húmedo constante</p>
+            </div>
+          </div>
+
+          <div className="contenido-login">
+            <h1 className="titulo-bienvenida">Catálogo de florería</h1>
+            <p className="texto-descripcion">
+              Plataforma interna para organizar nuestras variedades de flores.
+              Inicia sesión en la parte superior para agregar nuevas especies al
+              inventario o consultar la guía de cuidados de nuestras plantas.
+            </p>
+          </div>
+
+          <div className="ficha-decorativa ficha-abajo">
+            <img
+              src={lirio}
+              alt="Lirio"
+              className="imagen-ficha-deco"
+            />
+            <div className="texto-ficha-deco">
+              <h4>Lirio</h4>
+              <p><strong>Familia:</strong> Liliaceae</p>
+              <p><strong>Luz:</strong> Luz indirecta / Sol suave</p>
+              <p><strong>Riego:</strong> 3 veces por semana</p>
+            </div>
+          </div>
         </main>
       ) : (
         <main className="contenedor-split-login">
