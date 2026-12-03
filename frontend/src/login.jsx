@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import logo from "./assets/logo2.png";
+import floresLateral from "./assets/tulips2.jpg";
 
 function Login() {
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
@@ -34,11 +35,7 @@ function Login() {
   };
 
   return (
-    <div
-      className={
-        mostrarFormulario ? "pagina-contenedor modo-rosa" : "pagina-contenedor"
-      }
-    >
+    <div className="pagina-contenedor">
       <header className="barra-superior">
         <h2 className="titulo-barra">
           <img src={logo} alt="Logo Antea" className="icono-logo" />
@@ -51,42 +48,62 @@ function Login() {
           {mostrarFormulario ? "Cerrar" : "Iniciar Sesión"}
         </button>
       </header>
-      <main className="contenido-login">
-        <h1 className="titulo-bienvenida">
-          {mostrarFormulario ? "Inicio de sesión" : "Catálogo de florería"}
-        </h1>
-        <p className="texto-descripcion">
-          {mostrarFormulario
-            ? "Ingresa tus credenciales para gestionar el inventario y las fichas de nuestras flores."
-            : "Plataforma interna para organizar nuestras variedades de flores. Inicia sesión en la parte superior para agregar nuevas especies al inventario o consultar la guía de cuidados de nuestras plantas."}
-        </p>
 
-        {mostrarFormulario && (
-          <form className="caja-login" onSubmit={iniciarSesion}>
-            {error && <p className="mensaje-error">{error}</p>}
+      {!mostrarFormulario ? (
+        <main className="contenido-login">
+          <h1 className="titulo-bienvenida">Catálogo de florería</h1>
+          <p className="texto-descripcion">
+            Plataforma interna para organizar nuestras variedades de flores.
+            Inicia sesión en la parte superior para agregar nuevas especies al
+            inventario o consultar la guía de cuidados de nuestras plantas.
+          </p>
+        </main>
+      ) : (
+        <main className="contenedor-split-login">
+          <div className="mitad-izquierda-login">
+            <div className="contenido-login">
+              <h1 className="titulo-bienvenida">Inicio de sesión</h1>
+              <p className="texto-descripcion">
+                Ingresa tus credenciales para gestionar el inventario y las
+                fichas de nuestras flores.
+              </p>
 
-            <input
-              className="input-campo"
-              type="text"
-              placeholder="Usuario"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              required
+              <form className="caja-login" onSubmit={iniciarSesion}>
+                {error && <p className="mensaje-error">{error}</p>}
+
+                <input
+                  className="input-campo"
+                  type="text"
+                  placeholder="Usuario"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                />
+                <input
+                  className="input-campo"
+                  type="password"
+                  placeholder="Contraseña"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+                <button className="boton-ingresar" type="submit">
+                  Ingresar
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div className="mitad-derecha-imagen">
+            <img
+              src={floresLateral}
+              alt="Variedades de flores"
+              className="imagen-mitad-derecha"
             />
-            <input
-              className="input-campo"
-              type="password"
-              placeholder="Contraseña"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-            <button className="boton-ingresar" type="submit">
-              Ingresar
-            </button>
-          </form>
-        )}
-      </main>
+          </div>
+        </main>
+      )}
+
       <footer className="pie-pagina">
         <p className="texto-footer">© 2026 Antea - Jardinería & Cuidado Floral</p>
         <p className="subtexto-footer">Todos los derechos reservados.</p>

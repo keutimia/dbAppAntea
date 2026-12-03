@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Login from "./login";
-import Inicio from "./Inicio";
+import Inicio from "./inicio";
 import CrearFlor from "./CrearFlor";
 import EditarFlor from "./EditarFlor";
 import "./App.css";
