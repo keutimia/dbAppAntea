@@ -224,11 +224,10 @@ function EditarFlor() {
               <label htmlFor="estado">Estado (automático)</label>
               <input
                 id="estado"
-                className="input-campo"
+                className="input-campo input-solo-lectura"
                 type="text"
                 value={estado}
                 readOnly
-                style={{ backgroundColor: "#f3f4f6", cursor: "not-allowed" }}
               />
             </div>
 
@@ -251,7 +250,7 @@ function EditarFlor() {
                 <img
                   src={preview || obtenerUrlImagen(imagenActual)}
                   alt={nombre}
-                  style={{ width: "100%", maxHeight: "180px", objectFit: "cover", borderRadius: "8px", marginBottom: "8px" }}
+                  className="imagen-preview-flor"
                 />
               )}
               <input

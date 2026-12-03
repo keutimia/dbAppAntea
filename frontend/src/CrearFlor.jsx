@@ -116,7 +116,7 @@ function CrearFlor() {
       <header className="barra-superior">
         <h2 className="titulo-barra">
           <img src={logo} alt="Logo Antea" className="icono-logo" />
-          Registrar Nueva Flor
+          ANTEA
         </h2>
         <button className="boton-principal" onClick={() => navigate("/inicio")}>
           Volver
@@ -171,14 +171,13 @@ function CrearFlor() {
           </div>
 
           <div className="campo-formulario">
-            <label htmlFor="estado">Estado (automático)</label>
+            <label htmlFor="estado">Estado</label>
             <input
               id="estado"
-              className="input-campo"
+              className="input-campo input-solo-lectura"
               type="text"
               value={estado}
               readOnly
-              style={{ backgroundColor: "#f3f4f6", cursor: "not-allowed" }}
             />
           </div>
 
@@ -208,7 +207,7 @@ function CrearFlor() {
               <img
                 src={preview}
                 alt="Vista previa"
-                style={{ width: "100%", maxHeight: "180px", objectFit: "cover", borderRadius: "8px", marginTop: "8px" }}
+                className="imagen-preview-flor"
               />
             )}
           </div>
