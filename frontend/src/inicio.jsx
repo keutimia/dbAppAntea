@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import logo from "./assets/logo2.png";
-import { API_URL } from "./api";
+import { API_URL, obtenerUrlImagen } from "./api";
 
 function Inicio() {
   const [flores, setFlores] = useState([]);
@@ -10,7 +10,6 @@ function Inicio() {
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  // Si el token no es valido, se borra la sesion y se vuelve al Login
   const sesionExpirada = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("usuario");
@@ -76,7 +75,6 @@ function Inicio() {
 
   const cerrarSesion = async () => {
     try {
-      // Elimina el token en el servidor para que deje de ser valido
       await fetch(`${API_URL}/logout/`, {
         method: "POST",
         headers: { Authorization: `Token ${localStorage.getItem("token")}` },
@@ -118,6 +116,13 @@ function Inicio() {
               🌸 Características de: {florVer.nombre}
             </h3>
             <div className="info-detalle">
+              {florVer.imagen && (
+                <img
+                  src={obtenerUrlImagen(florVer.imagen)}
+                  alt={florVer.nombre}
+                  style={{ width: "100%", maxWidth: "280px", borderRadius: "8px", marginBottom: "12px" }}
+                />
+              )}
               <p><strong>ID:</strong> {florVer.id}</p>
               <p><strong>Nombre:</strong> {florVer.nombre}</p>
               <p><strong>Especie:</strong> {florVer.especie || "Sin especificar"}</p>

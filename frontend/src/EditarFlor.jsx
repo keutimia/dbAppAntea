@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import logo from "./assets/logo2.png";
-import { API_URL } from "./api";
+import { API_URL, obtenerUrlImagen } from "./api";
 
 function EditarFlor() {
   const { id } = useParams();
@@ -10,15 +10,17 @@ function EditarFlor() {
   const [nombre, setNombre] = useState("");
   const [especie, setEspecie] = useState("");
   const [stock, setStock] = useState("");
-  const [estado, setEstado] = useState("Activo");
+  const [estado, setEstado] = useState("Sin stock");
   const [color, setColor] = useState("");
+  const [imagenActual, setImagenActual] = useState(null);
+  const [nuevaImagen, setNuevaImagen] = useState(null);
+  const [preview, setPreview] = useState(null);
 
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
   const [exito, setExito] = useState("");
 
-  // Si no hay sesion o el token no es valido, se vuelve al Login
   const volverAlLogin = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("usuario");
@@ -41,12 +43,13 @@ function EditarFlor() {
 
         if (respuesta.ok) {
           const data = await respuesta.json();
+          const stockInicial = data.stock ?? "";
           setNombre(data.nombre || "");
           setEspecie(data.especie || "");
-          // Si la flor no tiene stock registrado, el campo queda vacío para que se complete
-          setStock(data.stock ?? "");
-          setEstado(data.estado || "Activo");
+          setStock(stockInicial);
+          setEstado(Number(stockInicial) > 0 ? "Con stock" : "Sin stock");
           setColor(data.color || "");
+          setImagenActual(data.imagen || null);
         } else if (respuesta.status === 401) {
           localStorage.removeItem("token");
           localStorage.removeItem("usuario");
@@ -65,6 +68,27 @@ function EditarFlor() {
 
     cargarFlor();
   }, [id, navigate]);
+
+  const manejarCambioStock = (e) => {
+    const valor = e.target.value;
+    setStock(valor);
+    if (valor !== "" && Number(valor) > 0) {
+      setEstado("Con stock");
+    } else {
+      setEstado("Sin stock");
+    }
+  };
+
+  const manejarNuevaImagen = (e) => {
+    const archivo = e.target.files[0];
+    if (archivo) {
+      setNuevaImagen(archivo);
+      setPreview(URL.createObjectURL(archivo));
+    } else {
+      setNuevaImagen(null);
+      setPreview(null);
+    }
+  };
 
   const actualizarFlor = async (e) => {
     e.preventDefault();
@@ -86,40 +110,43 @@ function EditarFlor() {
       return;
     }
 
-    if (estado === "Sin stock" && Number(stock) > 0) {
-      setError('Una flor con stock mayor a 0 no puede tener estado "Sin stock".');
-      return;
-    }
-
     const token = localStorage.getItem("token");
     if (!token) {
       volverAlLogin();
       return;
     }
 
+    const estadoFinal = Number(stock) > 0 ? "Con stock" : "Sin stock";
+
+    const formData = new FormData();
+    formData.append("nombre", nombre.trim());
+    formData.append("especie", especie.trim());
+    formData.append("stock", Number(stock));
+    formData.append("estado", estadoFinal);
+    formData.append("color", color.trim());
+    if (nuevaImagen) {
+      formData.append("imagen", nuevaImagen);
+    }
+
     try {
       setGuardando(true);
       const respuesta = await fetch(`${API_URL}/flores/${id}/`, {
-        method: "PUT",
+        method: "PATCH",
         headers: {
-          "Content-Type": "application/json",
           Authorization: `Token ${token}`,
         },
-        body: JSON.stringify({
-          nombre: nombre.trim(),
-          especie: especie.trim() || null,
-          stock: Number(stock),
-          estado,
-          color: color.trim() || null,
-        }),
+        body: formData,
       });
 
       if (respuesta.ok) {
+        const data = await respuesta.json();
+        setImagenActual(data.imagen || null);
+        setNuevaImagen(null);
+        setPreview(null);
         setExito("Flor actualizada correctamente.");
       } else if (respuesta.status === 401) {
         volverAlLogin();
       } else {
-        // Muestra los mensajes de validación que envía el backend
         const data = await respuesta.json().catch(() => ({}));
         const detalle = Object.values(data).flat().join(" ");
         setError(detalle || "No se pudo actualizar la flor.");
@@ -189,22 +216,20 @@ function EditarFlor() {
                 step="1"
                 placeholder="Ej: 15"
                 value={stock}
-                onChange={(e) => setStock(e.target.value)}
+                onChange={manejarCambioStock}
               />
             </div>
 
             <div className="campo-formulario">
-              <label htmlFor="estado">Estado</label>
-              <select
+              <label htmlFor="estado">Estado (automático)</label>
+              <input
                 id="estado"
                 className="input-campo"
+                type="text"
                 value={estado}
-                onChange={(e) => setEstado(e.target.value)}
-              >
-                <option value="Activo">Activo</option>
-                <option value="Inactivo">Inactivo</option>
-                <option value="Sin stock">Sin stock</option>
-              </select>
+                readOnly
+                style={{ backgroundColor: "#f3f4f6", cursor: "not-allowed" }}
+              />
             </div>
 
             <div className="campo-formulario">
@@ -217,6 +242,24 @@ function EditarFlor() {
                 maxLength={100}
                 value={color}
                 onChange={(e) => setColor(e.target.value)}
+              />
+            </div>
+
+            <div className="campo-formulario">
+              <label htmlFor="imagen">Cambiar imagen</label>
+              {(preview || imagenActual) && (
+                <img
+                  src={preview || obtenerUrlImagen(imagenActual)}
+                  alt={nombre}
+                  style={{ width: "100%", maxHeight: "180px", objectFit: "cover", borderRadius: "8px", marginBottom: "8px" }}
+                />
+              )}
+              <input
+                id="imagen"
+                className="input-campo"
+                type="file"
+                accept="image/*"
+                onChange={manejarNuevaImagen}
               />
             </div>
 
