@@ -8,10 +8,16 @@ import { API_URL, obtenerUrlImagen } from "./api";
 function Inicio() {
   const [flores, setFlores] = useState([]);
   const [florVer, setFlorVer] = useState(null);
-  const [modoVista, setModoVista] = useState("tarjetas"); 
+  const [florAEliminar, setFlorAEliminar] = useState(null);
+  const [mostrarModalLogout, setMostrarModalLogout] = useState(false);
+  const [modoVista, setModoVista] = useState("tarjetas");
+  const [busqueda, setBusqueda] = useState("");
+  const [mostrarBurbujaUsuario, setMostrarBurbujaUsuario] = useState(true);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const navigate = useNavigate();
+
+  const usuarioActual = localStorage.getItem("usuario") || "Usuario";
 
   const sesionExpirada = () => {
     localStorage.removeItem("token");
@@ -46,15 +52,12 @@ function Inicio() {
     cargarFlores();
   }, [navigate]);
 
-  const eliminarFlor = async (flor) => {
-    const confirmar = window.confirm(
-      `¿Seguro que quieres eliminar "${flor.nombre}"? Esta acción no se puede deshacer.`
-    );
-    if (!confirmar) return;
+  const confirmarEliminacion = async () => {
+    if (!florAEliminar) return;
 
     setError("");
     try {
-      const respuesta = await fetch(`${API_URL}/flores/${flor.id}/`, {
+      const respuesta = await fetch(`${API_URL}/flores/${florAEliminar.id}/`, {
         method: "DELETE",
         headers: { Authorization: `Token ${localStorage.getItem("token")}` },
       });
@@ -64,15 +67,18 @@ function Inicio() {
         return;
       }
       if (respuesta.ok) {
-        setFlores(flores.filter((f) => f.id !== flor.id));
-        if (florVer && florVer.id === flor.id) {
+        setFlores(flores.filter((f) => f.id !== florAEliminar.id));
+        if (florVer && florVer.id === florAEliminar.id) {
           setFlorVer(null);
         }
+        setFlorAEliminar(null);
       } else {
         setError("No se pudo eliminar la flor.");
+        setFlorAEliminar(null);
       }
     } catch {
       setError("No se pudo conectar con el backend.");
+      setFlorAEliminar(null);
     }
   };
 
@@ -90,16 +96,52 @@ function Inicio() {
     navigate("/", { replace: true });
   };
 
+  // Filtrar flores en tiempo real según la barra de búsqueda
+  const floresFiltradas = flores.filter((flor) => {
+    const termino = busqueda.toLowerCase().trim();
+    if (!termino) return true;
+    return (
+      (flor.nombre && flor.nombre.toLowerCase().includes(termino)) ||
+      (flor.especie && flor.especie.toLowerCase().includes(termino)) ||
+      (flor.color && flor.color.toLowerCase().includes(termino))
+    );
+  });
+
   return (
     <div className="pagina-contenedor">
       <header className="barra-superior">
-        <h2 className="titulo-barra">
-          <img src={logo} alt="Logo Antea" className="icono-logo" />
-          ANTEA
-        </h2>
+        <div className="izquierda-barra">
+          <h2 className="titulo-barra">
+            <img src={logo} alt="Logo Antea" className="icono-logo" />
+            ANTEA
+          </h2>
+
+          {/* BARRA DE BÚSQUEDA */}
+          <div className="barra-busqueda-superior">
+            <span className="icono-lupa">🔍</span>
+            <input
+              type="text"
+              className="input-busqueda-superior"
+              placeholder="Buscar flor, especie o color..."
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+            />
+            {busqueda && (
+              <button
+                type="button"
+                className="boton-limpiar-busqueda"
+                onClick={() => setBusqueda("")}
+                title="Limpiar búsqueda"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+        </div>
+
         <button
           className="boton-icono-cerrar"
-          onClick={cerrarSesion}
+          onClick={() => setMostrarModalLogout(true)}
           title="Cerrar Sesión"
         >
           <img
@@ -126,7 +168,7 @@ function Inicio() {
 
         {/* FICHA DE VER DETALLE */}
         {florVer && (
-          <div className="caja-detalle">
+          <div className="caja-detalle animacion-cristal">
             <h3 className="titulo-bienvenida titulo-detalle">
               🌸 Características de: {florVer.nombre}
             </h3>
@@ -191,6 +233,7 @@ function Inicio() {
           </div>
         )}
 
+        {/* SECCIÓN LISTADO */}
         <section className="seccion-listado">
           <div className="encabezado-listado">
             <h3 className="subtitulo-azul">Listado de Flores Creadas</h3>
@@ -225,10 +268,14 @@ function Inicio() {
             !error && (
               <p className="texto-vacio">No hay flores registradas todavía.</p>
             )
+          ) : floresFiltradas.length === 0 ? (
+            <p className="texto-vacio">
+              No se encontraron flores que coincidan con "{busqueda}".
+            </p>
           ) : modoVista === "lista" ? (
             /* VISTA MODO LISTA */
             <ul className="lista-flores">
-              {flores.map((flor) => (
+              {floresFiltradas.map((flor) => (
                 <li key={flor.id} className="item-flor">
                   <span className="nombre-flor">🌷 {flor.nombre}</span>
 
@@ -247,7 +294,7 @@ function Inicio() {
                     </button>
                     <button
                       className="boton-eliminar"
-                      onClick={() => eliminarFlor(flor)}
+                      onClick={() => setFlorAEliminar(flor)}
                     >
                       Eliminar
                     </button>
@@ -258,7 +305,7 @@ function Inicio() {
           ) : (
             /* VISTA MODO TARJETAS */
             <div className="grid-tarjetas-flores">
-              {flores.map((flor) => (
+              {floresFiltradas.map((flor) => (
                 <div key={flor.id} className="tarjeta-flor">
                   {flor.imagen ? (
                     <img
@@ -302,7 +349,7 @@ function Inicio() {
                     </button>
                     <button
                       className="boton-eliminar"
-                      onClick={() => eliminarFlor(flor)}
+                      onClick={() => setFlorAEliminar(flor)}
                     >
                       Eliminar
                     </button>
@@ -314,12 +361,122 @@ function Inicio() {
         </section>
       </main>
 
-      <div className="avatar-esquina avatar-activo" title="Sesión activa">
-        <img
-          src={avatarGatito}
-          alt="Usuario conectado"
-          className="imagen-avatar-esquina"
-        />
+      {/* VENTANA MODAL DE CRISTAL PARA ELIMINAR */}
+      {florAEliminar && (
+        <div
+          className="fondo-modal-cristal"
+          onClick={() => setFlorAEliminar(null)}
+        >
+          <div
+            className="ventana-modal-cristal animacion-cristal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="titulo-bienvenida titulo-modal">
+              Eliminar registro
+            </h3>
+            <p className="texto-descripcion texto-modal">
+              ¿Seguro que quieres eliminar la flor{" "}
+              <strong>"{florAEliminar.nombre}"</strong>? Esta acción no se puede
+              deshacer.
+            </p>
+            <div className="botones-modal">
+              <button
+                type="button"
+                className="boton-ver"
+                onClick={() => setFlorAEliminar(null)}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="boton-eliminar"
+                onClick={confirmarEliminacion}
+              >
+                Sí, eliminar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* VENTANA MODAL DE CRISTAL PARA CERRAR SESIÓN */}
+      {mostrarModalLogout && (
+        <div
+          className="fondo-modal-cristal"
+          onClick={() => setMostrarModalLogout(false)}
+        >
+          <div
+            className="ventana-modal-cristal modal-logout animacion-cristal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="cuerpo-modal-logout">
+              <div className="perfil-modal-logout">
+                <div className="marco-gatito-modal">
+                  <img
+                    src={avatarGatito}
+                    alt={usuarioActual}
+                    className="img-gatito-modal"
+                  />
+                </div>
+                <span className="nombre-usuario-modal">{usuarioActual}</span>
+              </div>
+
+              <div className="contenido-modal-logout">
+                <h3 className="titulo-bienvenida titulo-modal">
+                  Cerrar sesión
+                </h3>
+                <p className="texto-descripcion texto-modal">
+                  ¿Estás seguro de que deseas cerrar tu sesión y volver a la
+                  pantalla de bienvenida?
+                </p>
+                <div className="botones-modal">
+                  <button
+                    type="button"
+                    className="boton-ver"
+                    onClick={() => setMostrarModalLogout(false)}
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    className="boton-eliminar"
+                    onClick={cerrarSesion}
+                  >
+                    Sí, salir
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* AVATAR */}
+      <div className="contenedor-avatar-esquina">
+        {mostrarBurbujaUsuario && (
+          <div className="burbuja-usuario animacion-cristal">
+            <div className="estado-en-linea">
+              <span className="punto-verde"></span>
+              <span>En línea</span>
+            </div>
+            <p className="saludo-usuario">
+              Hola, <strong>{usuarioActual}</strong>
+            </p>
+          </div>
+        )}
+
+        <div
+          className="avatar-esquina avatar-activo avatar-clicable"
+          onClick={() => setMostrarBurbujaUsuario(!mostrarBurbujaUsuario)}
+          title="Haz clic para mostrar/ocultar tu usuario"
+        >
+          <img
+            src={avatarGatito}
+            alt="Usuario conectado"
+            className="imagen-avatar-esquina"
+          />
+          <span className="punto-avatar-esquina"></span>
+        </div>
       </div>
 
       <footer className="pie-pagina">

@@ -5,10 +5,13 @@ import floresLateral from "./assets/tulips2.jpg";
 import copihue from "./assets/copihue.jpg";
 import lirio from "./assets/lirio.jpg";
 import iconoFaceless from "./assets/faceless.png";
+import iconoMostrar from "./assets/mostrar.png";
+import iconoOcultar from "./assets/ocultar.png";
 import { API_URL } from "./api";
 
 function Login() {
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
+  const [mostrarPassword, setMostrarPassword] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -61,7 +64,7 @@ function Login() {
       </header>
 
       {!mostrarFormulario ? (
-        <main className="contenedor-bienvenida">
+        <main className="contenedor-bienvenida animacion-cristal">
           <div className="ficha-decorativa ficha-arriba">
             <img
               src={copihue}
@@ -100,7 +103,7 @@ function Login() {
           </div>
         </main>
       ) : (
-        <main className="contenedor-split-login">
+        <main className="contenedor-split-login animacion-cristal">
           <div className="mitad-izquierda-login">
             <div className="contenido-login">
               <h1 className="titulo-bienvenida">Inicio de sesión</h1>
@@ -120,14 +123,40 @@ function Login() {
                   onChange={(e) => setUsername(e.target.value)}
                   required
                 />
-                <input
-                  className="input-campo"
-                  type="password"
-                  placeholder="Contraseña"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
+
+                <div className="contenedor-password">
+                  <input
+                    className="input-campo input-password"
+                    type={mostrarPassword ? "text" : "password"}
+                    placeholder="Contraseña"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="boton-ojo-password"
+                    onClick={() => setMostrarPassword(!mostrarPassword)}
+                    title={
+                      mostrarPassword
+                        ? "Ocultar contraseña"
+                        : "Mostrar contraseña"
+                    }
+                  >
+                    <span
+                      className="icono-ojo-arcoiris"
+                      style={{
+                        WebkitMaskImage: `url(${
+                          mostrarPassword ? iconoOcultar : iconoMostrar
+                        })`,
+                        maskImage: `url(${
+                          mostrarPassword ? iconoOcultar : iconoMostrar
+                        })`,
+                      }}
+                    />
+                  </button>
+                </div>
+
                 <button className="boton-ingresar" type="submit">
                   Ingresar
                 </button>
@@ -152,7 +181,7 @@ function Login() {
           className="imagen-avatar-esquina"
         />
       </div>
-      
+
       <footer className="pie-pagina">
         <p className="texto-footer">© 2026 Antea - Jardinería & Cuidado Floral</p>
         <p className="subtexto-footer">Todos los derechos reservados.</p>
