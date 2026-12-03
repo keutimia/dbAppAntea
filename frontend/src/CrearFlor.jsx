@@ -32,7 +32,7 @@ function CrearFlor() {
 
     const token = localStorage.getItem("token");
     if (!token) {
-      setError("No hay una sesión activa. Por favor, inicia sesión nuevamente.");
+      navigate("/", { replace: true });
       return;
     }
 
@@ -63,7 +63,9 @@ function CrearFlor() {
         setEstado("Activo");
         setColor("");
       } else if (respuesta.status === 401) {
-        setError("Sesión expirada o no autorizada. Vuelve a iniciar sesión.");
+        localStorage.removeItem("token");
+        localStorage.removeItem("usuario");
+        navigate("/", { replace: true });
       } else {
         const datosError = await respuesta.json();
         const detalle = Object.values(datosError).flat().join(" ");

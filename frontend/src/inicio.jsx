@@ -7,9 +7,22 @@ function Inicio() {
   const [florVer, setFlorVer] = useState(null);
   const navigate = useNavigate();
 
+  // Si el token no es valido, se borra la sesion y se vuelve al Login
+  const sesionExpirada = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("usuario");
+    navigate("/", { replace: true });
+  };
+
   const cargarFlores = async () => {
     try {
-      const respuesta = await fetch("http://localhost:8000/api/flores/");
+      const respuesta = await fetch("http://localhost:8000/api/flores/", {
+        headers: { Authorization: `Token ${localStorage.getItem("token")}` },
+      });
+      if (respuesta.status === 401) {
+        sesionExpirada();
+        return;
+      }
       if (respuesta.ok) {
         const datos = await respuesta.json();
         setFlores(datos);
@@ -27,8 +40,13 @@ function Inicio() {
     try {
       const respuesta = await fetch(`http://localhost:8000/api/flores/${id}/`, {
         method: "DELETE",
+        headers: { Authorization: `Token ${localStorage.getItem("token")}` },
       });
 
+      if (respuesta.status === 401) {
+        sesionExpirada();
+        return;
+      }
       if (respuesta.ok) {
         setFlores(flores.filter((f) => f.id !== id));
         if (florVer && florVer.id === id) {

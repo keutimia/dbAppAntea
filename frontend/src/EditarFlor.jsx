@@ -21,8 +21,7 @@ function EditarFlor() {
       const token = localStorage.getItem("token");
 
       if (!token) {
-        setError("No hay una sesión activa. Inicia sesión nuevamente.");
-        setCargando(false);
+        navigate("/", { replace: true });
         return;
       }
 
@@ -42,6 +41,10 @@ function EditarFlor() {
           setStock(data.stock ?? 0);
           setEstado(data.estado || "Activo");
           setColor(data.color || "");
+        } else if (respuesta.status === 401) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("usuario");
+          navigate("/", { replace: true });
         } else if (respuesta.status === 404) {
           setError("No se encontró la flor solicitada.");
         } else {
@@ -55,7 +58,7 @@ function EditarFlor() {
     };
 
     cargarFlor();
-  }, [id]);
+  }, [id, navigate]);
 
   const actualizarFlor = async (e) => {
     e.preventDefault();
@@ -74,7 +77,7 @@ function EditarFlor() {
 
     const token = localStorage.getItem("token");
     if (!token) {
-      setError("No hay una sesión activa. Inicia sesión nuevamente.");
+      navigate("/", { replace: true });
       return;
     }
 
@@ -96,6 +99,10 @@ function EditarFlor() {
 
       if (respuesta.ok) {
         setExito("Flor actualizada correctamente.");
+      } else if (respuesta.status === 401) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("usuario");
+        navigate("/", { replace: true });
       } else {
         const data = await respuesta.json().catch(() => ({}));
         setError(data.detail || "No se pudo actualizar la flor.");
@@ -157,6 +164,7 @@ function EditarFlor() {
             >
               <option value="Activo">Activo</option>
               <option value="Inactivo">Inactivo</option>
+              <option value="Sin stock">Sin stock</option>
             </select>
 
             <input
