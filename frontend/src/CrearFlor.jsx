@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import logo from "./assets/logo2.png";
+import avatarGatito from "./assets/gatito.jpg";
 import { API_URL } from "./api";
 
 function CrearFlor() {
@@ -15,8 +16,18 @@ function CrearFlor() {
   const [error, setError] = useState("");
   const [mensajeExito, setMensajeExito] = useState("");
   const [cargando, setCargando] = useState(false);
+  const [mostrarBurbujaUsuario, setMostrarBurbujaUsuario] = useState(true);
+  const [mostrarModalSalir, setMostrarModalSalir] = useState(false);
 
   const navigate = useNavigate();
+  const usuarioActual = localStorage.getItem("usuario") || "Usuario";
+
+  const hayCambios =
+    nombre.trim() !== "" ||
+    especie.trim() !== "" ||
+    stock !== "" ||
+    color.trim() !== "" ||
+    imagen !== null;
 
   const manejarCambioStock = (e) => {
     const valor = e.target.value;
@@ -39,23 +50,25 @@ function CrearFlor() {
     }
   };
 
-  const manejarEnvio = async (e) => {
-    e.preventDefault();
+  const guardarRegistro = async (volverDespues = false) => {
     setError("");
     setMensajeExito("");
 
     if (!nombre.trim()) {
       setError("El nombre de la flor es obligatorio.");
+      setMostrarModalSalir(false);
       return;
     }
 
     if (stock === "") {
       setError("El stock es obligatorio.");
+      setMostrarModalSalir(false);
       return;
     }
 
     if (!Number.isInteger(Number(stock)) || Number(stock) < 0) {
       setError("El stock debe ser un número entero mayor o igual a 0.");
+      setMostrarModalSalir(false);
       return;
     }
 
@@ -86,6 +99,10 @@ function CrearFlor() {
       });
 
       if (respuesta.ok) {
+        if (volverDespues) {
+          navigate("/inicio");
+          return;
+        }
         setMensajeExito("Flor registrada correctamente.");
         setNombre("");
         setEspecie("");
@@ -94,7 +111,6 @@ function CrearFlor() {
         setColor("");
         setImagen(null);
         setPreview(null);
-        e.target.reset();
       } else if (respuesta.status === 401) {
         localStorage.removeItem("token");
         localStorage.removeItem("usuario");
@@ -103,11 +119,26 @@ function CrearFlor() {
         const datosError = await respuesta.json().catch(() => ({}));
         const detalle = Object.values(datosError).flat().join(" ");
         setError(detalle || "Error al registrar la flor.");
+        setMostrarModalSalir(false);
       }
     } catch {
       setError("No se pudo conectar con el servidor.");
+      setMostrarModalSalir(false);
     } finally {
       setCargando(false);
+    }
+  };
+
+  const manejarEnvio = (e) => {
+    e.preventDefault();
+    guardarRegistro(false);
+  };
+
+  const intentarVolver = () => {
+    if (hayCambios) {
+      setMostrarModalSalir(true);
+    } else {
+      navigate("/inicio");
     }
   };
 
@@ -118,13 +149,17 @@ function CrearFlor() {
           <img src={logo} alt="Logo Antea" className="icono-logo" />
           ANTEA
         </h2>
-        <button className="boton-principal" onClick={() => navigate("/inicio")}>
+        <button className="boton-principal" onClick={intentarVolver}>
           Volver
         </button>
       </header>
 
       <main className="contenido-login">
         <h1 className="titulo-bienvenida">Datos de la Flor</h1>
+        <p className="texto-descripcion">
+          Completa los campos del formulario para registrar una nueva especie en
+          el catálogo.
+        </p>
 
         <form className="caja-login" onSubmit={manejarEnvio}>
           {error && <p className="mensaje-error">{error}</p>}
@@ -217,6 +252,77 @@ function CrearFlor() {
           </button>
         </form>
       </main>
+
+      {mostrarModalSalir && (
+        <div
+          className="fondo-modal-cristal"
+          onClick={() => setMostrarModalSalir(false)}
+        >
+          <div
+            className="ventana-modal-cristal animacion-cristal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="titulo-bienvenida titulo-modal">
+              Cambios sin guardar
+            </h3>
+            <p className="texto-descripcion texto-modal">
+              Tienes datos sin guardar en el formulario. ¿Deseas guardar los
+              cambios antes de volver al inicio?
+            </p>
+            <div className="botones-modal">
+              <button
+                type="button"
+                className="boton-ver"
+                onClick={() => guardarRegistro(true)}
+                disabled={cargando}
+              >
+                Confirmar
+              </button>
+              <button
+                type="button"
+                className="boton-eliminar"
+                onClick={() => navigate("/inicio")}
+              >
+                Descartar
+              </button>
+              <button
+                type="button"
+                className="boton-editar"
+                onClick={() => setMostrarModalSalir(false)}
+              >
+                Cancelar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="contenedor-avatar-esquina">
+        {mostrarBurbujaUsuario && (
+          <div className="burbuja-usuario animacion-cristal">
+            <div className="estado-en-linea">
+              <span className="punto-verde"></span>
+              <span>En línea</span>
+            </div>
+            <p className="saludo-usuario">
+              Hola, <strong>{usuarioActual}</strong>
+            </p>
+          </div>
+        )}
+
+        <div
+          className="avatar-esquina avatar-activo avatar-clicable"
+          onClick={() => setMostrarBurbujaUsuario(!mostrarBurbujaUsuario)}
+          title="Haz clic para mostrar/ocultar tu usuario"
+        >
+          <img
+            src={avatarGatito}
+            alt="Usuario conectado"
+            className="imagen-avatar-esquina"
+          />
+          <span className="punto-avatar-esquina"></span>
+        </div>
+      </div>
 
       <footer className="pie-pagina">
         <p className="texto-footer">© 2026 Antea - Jardinería & Cuidado Floral</p>

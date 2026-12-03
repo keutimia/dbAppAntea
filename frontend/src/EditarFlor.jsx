@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import logo from "./assets/logo2.png";
+import avatarGatito from "./assets/gatito.jpg";
 import { API_URL, obtenerUrlImagen } from "./api";
 
 function EditarFlor() {
@@ -15,11 +16,16 @@ function EditarFlor() {
   const [imagenActual, setImagenActual] = useState(null);
   const [nuevaImagen, setNuevaImagen] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [datosOriginales, setDatosOriginales] = useState(null);
 
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
   const [exito, setExito] = useState("");
+  const [mostrarBurbujaUsuario, setMostrarBurbujaUsuario] = useState(true);
+  const [mostrarModalSalir, setMostrarModalSalir] = useState(false);
+
+  const usuarioActual = localStorage.getItem("usuario") || "Usuario";
 
   const volverAlLogin = () => {
     localStorage.removeItem("token");
@@ -50,6 +56,12 @@ function EditarFlor() {
           setEstado(Number(stockInicial) > 0 ? "Con stock" : "Sin stock");
           setColor(data.color || "");
           setImagenActual(data.imagen || null);
+          setDatosOriginales({
+            nombre: (data.nombre || "").trim(),
+            especie: (data.especie || "").trim(),
+            stock: String(stockInicial),
+            color: (data.color || "").trim(),
+          });
         } else if (respuesta.status === 401) {
           localStorage.removeItem("token");
           localStorage.removeItem("usuario");
@@ -90,23 +102,35 @@ function EditarFlor() {
     }
   };
 
-  const actualizarFlor = async (e) => {
-    e.preventDefault();
+  const hayCambios =
+    datosOriginales &&
+    (nombre.trim() !== datosOriginales.nombre ||
+      especie.trim() !== datosOriginales.especie ||
+      String(stock) !== datosOriginales.stock ||
+      color.trim() !== datosOriginales.color ||
+      nuevaImagen !== null);
+
+  const guardarCambios = async (volverDespues = false) => {
     setError("");
     setExito("");
 
+    if (!hayCambios) return;
+
     if (!nombre.trim()) {
       setError("El nombre de la flor es obligatorio.");
+      setMostrarModalSalir(false);
       return;
     }
 
     if (stock === "") {
       setError("El stock es obligatorio.");
+      setMostrarModalSalir(false);
       return;
     }
 
     if (!Number.isInteger(Number(stock)) || Number(stock) < 0) {
       setError("El stock debe ser un número entero mayor o igual a 0.");
+      setMostrarModalSalir(false);
       return;
     }
 
@@ -139,10 +163,21 @@ function EditarFlor() {
       });
 
       if (respuesta.ok) {
+        if (volverDespues) {
+          navigate("/inicio");
+          return;
+        }
         const data = await respuesta.json();
+        const stockActualizado = data.stock ?? stock;
         setImagenActual(data.imagen || null);
         setNuevaImagen(null);
         setPreview(null);
+        setDatosOriginales({
+          nombre: (data.nombre || nombre).trim(),
+          especie: (data.especie || especie).trim(),
+          stock: String(stockActualizado),
+          color: (data.color || color).trim(),
+        });
         setExito("Flor actualizada correctamente.");
       } else if (respuesta.status === 401) {
         volverAlLogin();
@@ -150,11 +185,26 @@ function EditarFlor() {
         const data = await respuesta.json().catch(() => ({}));
         const detalle = Object.values(data).flat().join(" ");
         setError(detalle || "No se pudo actualizar la flor.");
+        setMostrarModalSalir(false);
       }
     } catch {
       setError("No se pudo conectar con el backend.");
+      setMostrarModalSalir(false);
     } finally {
       setGuardando(false);
+    }
+  };
+
+  const actualizarFlor = (e) => {
+    e.preventDefault();
+    guardarCambios(false);
+  };
+
+  const intentarVolver = () => {
+    if (hayCambios) {
+      setMostrarModalSalir(true);
+    } else {
+      navigate("/inicio");
     }
   };
 
@@ -165,7 +215,7 @@ function EditarFlor() {
           <img src={logo} alt="Logo Antea" className="icono-logo" />
           Editar Flor
         </h2>
-        <button className="boton-principal" onClick={() => navigate("/inicio")}>
+        <button className="boton-principal" onClick={intentarVolver}>
           Volver
         </button>
       </header>
@@ -262,12 +312,86 @@ function EditarFlor() {
               />
             </div>
 
-            <button className="boton-ingresar" type="submit" disabled={guardando}>
+            <button
+              className="boton-ingresar"
+              type="submit"
+              disabled={guardando || !hayCambios}
+            >
               {guardando ? "Guardando..." : "Guardar Cambios"}
             </button>
           </form>
         )}
       </main>
+
+      {mostrarModalSalir && (
+        <div
+          className="fondo-modal-cristal"
+          onClick={() => setMostrarModalSalir(false)}
+        >
+          <div
+            className="ventana-modal-cristal animacion-cristal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="titulo-bienvenida titulo-modal">
+              Cambios sin guardar
+            </h3>
+            <p className="texto-descripcion texto-modal">
+              ¿Deseas guardar los cambios realizados antes de volver al inicio?
+            </p>
+            <div className="botones-modal">
+              <button
+                type="button"
+                className="boton-ver"
+                onClick={() => guardarCambios(true)}
+                disabled={guardando}
+              >
+                Confirmar
+              </button>
+              <button
+                type="button"
+                className="boton-eliminar"
+                onClick={() => navigate("/inicio")}
+              >
+                Descartar
+              </button>
+              <button
+                type="button"
+                className="boton-editar"
+                onClick={() => setMostrarModalSalir(false)}
+              >
+                Cancelar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="contenedor-avatar-esquina">
+        {mostrarBurbujaUsuario && (
+          <div className="burbuja-usuario animacion-cristal">
+            <div className="estado-en-linea">
+              <span className="punto-verde"></span>
+              <span>En línea</span>
+            </div>
+            <p className="saludo-usuario">
+              Hola, <strong>{usuarioActual}</strong>
+            </p>
+          </div>
+        )}
+
+        <div
+          className="avatar-esquina avatar-activo avatar-clicable"
+          onClick={() => setMostrarBurbujaUsuario(!mostrarBurbujaUsuario)}
+          title="Haz clic para mostrar/ocultar tu usuario"
+        >
+          <img
+            src={avatarGatito}
+            alt="Usuario conectado"
+            className="imagen-avatar-esquina"
+          />
+          <span className="punto-avatar-esquina"></span>
+        </div>
+      </div>
 
       <footer className="pie-pagina">
         <p className="texto-footer">© 2026 Antea - Jardinería & Cuidado Floral</p>

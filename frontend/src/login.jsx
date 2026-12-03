@@ -63,8 +63,12 @@ function Login() {
         </button>
       </header>
 
-      {!mostrarFormulario ? (
-        <main className="contenedor-bienvenida animacion-cristal">
+      <div className="escenario-login">
+        <main
+          className={`contenedor-bienvenida capa-transicion ${
+            !mostrarFormulario ? "capa-activa" : "capa-oculta"
+          }`}
+        >
           <div className="ficha-decorativa ficha-arriba">
             <img
               src={copihue}
@@ -102,8 +106,12 @@ function Login() {
             </div>
           </div>
         </main>
-      ) : (
-        <main className="contenedor-split-login animacion-cristal">
+
+        <main
+          className={`contenedor-split-login capa-transicion ${
+            mostrarFormulario ? "capa-activa" : "capa-oculta"
+          }`}
+        >
           <div className="mitad-izquierda-login">
             <div className="contenido-login">
               <h1 className="titulo-bienvenida">Inicio de sesión</h1>
@@ -172,7 +180,7 @@ function Login() {
             />
           </div>
         </main>
-      )}
+      </div>
 
       <div className="avatar-esquina" title="Sin sesión iniciada">
         <img
