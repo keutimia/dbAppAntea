@@ -10,16 +10,16 @@ Aplicación web desarrollada con **React (Vite)** en el Frontend y **Django REST
 | :--- | :--- | :--- |
 | **Benjamín Lagos** | Backend (Base y Login) | Creación del proyecto Django, configuración de `settings.py` (CORS y autenticación por Token), base de datos SQLite, migraciones y endpoint `/api/login/`. |
 | **Andrés Chavez** | Backend (CRUD Flores) | Modelo `Flor`, serializadores y validaciones, vistas CRUD y registro de `/api/flores/` en `urls.py`. |
-| **Benjamin Astorga** | Frontend (Login, Inicio y Listado) | Proyecto en React, vista de Login, página de Inicio con sus dos secciones, listado de flores y acciones Ver y Eliminar. |
-| **Vianca Viveros** | Líder / Frontend (Formularios y Estilos) | Formulario de Creación y Edición de flores, botón "Volver" y diseño visual de la aplicación (colores, CSS). |
+| **Vianca Viveros** | Líder / Frontend (Login, Inicio y Listado) | Proyecto en React, vista de Login, página de Inicio con sus dos secciones, listado de flores y acciones Ver y Eliminar. |
+| **Benjamin Astorga** | Frontend (Formularios y Estilos) | Formularios de Creación y Edición de flores (incluyendo carga de imagen y estado automático según stock), botón "Volver" y diseño visual de la aplicación (colores, CSS). |
 
 ---
 
 ## 2. Contexto y Alcance funcional
 
-El sistema permite a un usuario autenticado gestionar un catálogo de flores. Cada flor tiene **nombre** (obligatorio), **especie**, **stock** (obligatorio, entero mayor o igual a 0), **estado** ("Activo", "Inactivo" o "Sin stock") y **color**.
+El sistema permite a un usuario autenticado gestionar un catálogo de flores. Cada flor tiene **nombre** (obligatorio), **especie**, **stock** (obligatorio, entero mayor o igual a 0), **estado** ("Con stock" o "Sin stock"), **color** e **imagen** (opcional).
 
-**Regla de negocio:** una flor con stock mayor a 0 no puede tener estado "Sin stock". Se valida tanto en el Frontend como en el Backend.
+**Regla de negocio:** el estado se asigna automáticamente según el stock ingresado ("Con stock" si es mayor a 0 y "Sin stock" si es 0). Además, una flor con stock mayor a 0 no puede tener estado "Sin stock", lo cual se valida tanto en el Frontend como en el Backend.
 
 ### Flujo de la aplicación
 
@@ -83,11 +83,13 @@ cd .\backend\
 python -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+pip install Pillow
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver
 ```
 
+* La librería `Pillow` es necesaria para el manejo y carga de imágenes en los registros de flores.
 * La API queda disponible en `http://localhost:8000/api/` y el panel de administración en `http://localhost:8000/admin/`.
 * El usuario creado con `createsuperuser` sirve para iniciar sesión en la aplicación.
 * Las siguientes veces solo es necesario activar el entorno (`.\venv\Scripts\Activate.ps1`) y ejecutar `python manage.py runserver`.
