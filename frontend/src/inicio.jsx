@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import logo from "./assets/logo2.png";
 import iconoCerrar from "./assets/cerrar.png";
 import avatarGatito from "./assets/gatito.jpg";
+import iconoLupa from "./assets/lupa.png";
 import { API_URL, obtenerUrlImagen } from "./api";
 
 function Inicio() {
@@ -127,7 +128,13 @@ function Inicio() {
 
           {/* BARRA DE BÚSQUEDA */}
           <div className="barra-busqueda-superior">
-            <span className="icono-lupa">🔍</span>
+            <span
+              className="icono-lupa"
+              style={{
+                WebkitMaskImage: `url(${iconoLupa})`,
+                maskImage: `url(${iconoLupa})`,
+              }}
+            />
             <input
               type="text"
               className="input-busqueda-superior"

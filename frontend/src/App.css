@@ -1,3 +1,7 @@
+html {
+  overflow-y: scroll;
+}
+
 body {
   margin: 0;
   padding: 0;
@@ -147,9 +151,18 @@ body {
 }
 
 .icono-lupa {
-  font-size: 13px;
-  margin-right: 7px;
-  user-select: none;
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #0091ea 10%, #9c27b0 50%, #ec407a 90%);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
 }
 
 .input-busqueda-superior {
@@ -1562,4 +1575,24 @@ body {
   background: rgba(255, 235, 238, 0.95);
   color: #c62828;
   border: 1px solid rgba(239, 83, 80, 0.55);
+}
+
+.pagina-zoom-oculta .escenario-login,
+.pagina-zoom-oculta .contenido-inicio,
+.pagina-zoom-oculta > .pagina-contenedor > .contenido-login {
+  opacity: 0;
+  transform: scale(0.98) translateY(10px);
+  filter: blur(6px);
+}
+
+.pagina-zoom-activa .escenario-login,
+.pagina-zoom-activa .contenido-inicio,
+.pagina-zoom-activa > .pagina-contenedor > .contenido-login {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  filter: blur(0px);
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
