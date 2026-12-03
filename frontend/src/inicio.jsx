@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import logo from "./assets/logo2.png";
+import iconoCerrar from "./assets/cerrar.png";
+import avatarGatito from "./assets/gatito.jpg";
 import { API_URL, obtenerUrlImagen } from "./api";
 
 function Inicio() {
@@ -94,8 +96,16 @@ function Inicio() {
           <img src={logo} alt="Logo Antea" className="icono-logo" />
           ANTEA
         </h2>
-        <button className="boton-principal" onClick={cerrarSesion}>
-          Salir
+        <button
+          className="boton-icono-cerrar"
+          onClick={cerrarSesion}
+          title="Cerrar Sesión"
+        >
+          <img
+            src={iconoCerrar}
+            alt="Cerrar Sesión"
+            className="img-icono-cerrar"
+          />
         </button>
       </header>
 
@@ -185,6 +195,14 @@ function Inicio() {
           )}
         </section>
       </main>
+      
+      <div className="avatar-esquina avatar-activo" title="Sesión activa">
+        <img
+          src={avatarGatito}
+          alt="Usuario conectado"
+          className="imagen-avatar-esquina"
+        />
+      </div>
 
       <footer className="pie-pagina">
         <p className="texto-footer">© 2026 Antea - Jardinería & Cuidado Floral</p>
