@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import logo from "./assets/logo2.png";
 
 function EditarFlor() {
   const { id } = useParams();
@@ -115,7 +116,10 @@ function EditarFlor() {
   return (
     <div className="pagina-contenedor">
       <header className="barra-superior">
-        <h2 className="titulo-barra">Editar Flor</h2>
+        <h2 className="titulo-barra">
+          <img src={logo} alt="Logo Antea" className="icono-logo" />
+          Editar Flor
+        </h2>
         <button className="boton-principal" onClick={() => navigate("/inicio")}>
           Volver
         </button>

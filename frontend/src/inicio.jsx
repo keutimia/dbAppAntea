@@ -95,9 +95,17 @@ function Inicio() {
             <div className="info-detalle">
               <p><strong>ID:</strong> {florVer.id}</p>
               <p><strong>Nombre:</strong> {florVer.nombre}</p>
+              <p><strong>Especie:</strong> {florVer.especie || "Sin especificar"}</p>
+              <p><strong>Stock:</strong> {florVer.stock ?? "Sin registrar"}</p>
+              <p><strong>Estado:</strong> {florVer.estado || "Sin especificar"}</p>
+              <p><strong>Color:</strong> {florVer.color || "Sin especificar"}</p>
               <p>
-                <strong>Descripción:</strong>{" "}
-                {florVer.descripcion || florVer.caracteristicas || "Sin descripción"}
+                <strong>Creada:</strong>{" "}
+                {new Date(florVer.creado).toLocaleString("es-CL")}
+              </p>
+              <p>
+                <strong>Última actualización:</strong>{" "}
+                {new Date(florVer.actualizado).toLocaleString("es-CL")}
               </p>
             </div>
             <button className="boton-ver" onClick={() => setFlorVer(null)}>
